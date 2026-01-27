@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fliq Arb Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #0a0a0c;
+            --card: #141417;
+            --primary: #00f2ff;
+            --secondary: #7000ff;
+            --text: #ffffff;
+            --dim: #a0a0a5;
+            --success: #00ff88;
+            --error: #ff3366;
+            --warning: #ffcc00;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+            padding: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            padding-bottom: 1rem;
+        }
+
+        h1 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            letter-spacing: -0.5px;
+            color: var(--primary);
+        }
+
+        .status-badge {
+            padding: 0.4rem 1rem;
+            border-radius: 2rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            background: rgba(0, 242, 255, 0.1);
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 1.5rem;
+            padding: 2rem;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+        }
+
+        .label {
+            font-size: 0.8rem;
+            color: var(--dim);
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 0.2rem;
+        }
+
+        .sub-value {
+            font-size: 0.9rem;
+            color: var(--dim);
+        }
+
+        .signal-indicator {
+            position: absolute;
+            top: 2rem;
+            right: 2rem;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: var(--dim);
+            box-shadow: 0 0 15px var(--dim);
+        }
+
+        .signal-BUY_YES {
+            background: var(--success);
+            box-shadow: 0 0 15px var(--success);
+        }
+
+        .signal-BUY_NO {
+            background: var(--error);
+            box-shadow: 0 0 15px var(--error);
+        }
+
+        .signal-WAIT {
+            background: var(--warning);
+            box-shadow: 0 0 15px var(--warning);
+        }
+
+        .history-card {
+            grid-column: 1 / -1;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            color: var(--dim);
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.02);
+            font-size: 0.9rem;
+        }
+
+        .delta-pos {
+            color: var(--success);
+        }
+
+        .delta-neg {
+            color: var(--error);
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.5;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        .live-tag {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            margin-right: 0.5rem;
+            animation: pulse 1.5s infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <h1><span class="live-tag"></span>FLIQ ARB ENGINE</h1>
+            <div id="status-text" class="status-badge">Disconnected</div>
+        </header>
+
+        <!-- Summary Stats Section -->
+        <div class="grid">
+            <div class="card"
+                style="background: linear-gradient(135deg, #141417, #1a1a20); border: 1px solid var(--success);">
+                <div class="label">Hypothetical Profit ($1 base)</div>
+                <div id="total-pnl" class="value" style="color: var(--success); font-size: 3rem;">$0.00</div>
+                <div id="trade-count" class="sub-value">0 Signals Logged</div>
+            </div>
+            <div class="card"
+                style="background: linear-gradient(135deg, #141417, #1a1a20); border: 1px solid var(--primary);">
+                <div class="label">Dry-Run Win Rate</div>
+                <div id="win-rate" class="value" style="color: var(--primary); font-size: 3rem;">0%</div>
+                <div class="sub-value">Verified via On-Chain Settlement</div>
+            </div>
+        </div>
+
+        <!-- Live Market Monitoring Section -->
+        <h2 style="margin-bottom: 1.5rem; color: var(--dim); font-size: 0.9rem; letter-spacing: 2px;">LIVE MONITORING
+        </h2>
+        <div class="grid">
+            <div class="card">
+                <div class="label">Active Market</div>
+                <div id="market-header" class="value"
+                    style="font-size: 1.1rem; margin-top: 0.5rem; height: 3rem; overflow: hidden;">N/A</div>
+                <div id="countdown" class="value" style="color: var(--primary); margin-top: 1rem;">0:00</div>
+                <div id="qid" class="sub-value">ID: N/A</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Binance Trend</div>
+                <div id="binance-delta" class="value">$0.00</div>
+                <div id="binance-prices" class="sub-value">0 → 0</div>
+            </div>
+
+            <div class="card">
+                <div class="label">Execution Edge</div>
+                <div id="edge-value" class="value">0.00</div>
+                <div id="vwap-info" class="sub-value">Slippage & Depth Adjusted</div>
+                <div id="signal-dot" class="signal-indicator"></div>
+            </div>
+        </div>
+
+        <!-- Terminal Logs Section -->
+        <div class="grid">
+            <div class="card history-card" style="opacity: 0.8;">
+                <div class="label" style="display: flex; justify-content: space-between;">
+                    <span>TECHNICAL SIGNALS LOG</span>
+                    <span id="last-update" style="font-size: 0.6rem;">LAST UPDATE: N/A</span>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>TIME</th>
+                            <th>QID</th>
+                            <th>SEC</th>
+                            <th>Δ BITCOIN</th>
+                            <th>VWAP</th>
+                            <th>SIGNAL</th>
+                            <th>EDGE</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-body">
+                        <!-- History items here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function updateDashboard() {
+            try {
+                const stateResp = await fetch('/api/state');
+                const state = await stateResp.json();
+
+                if (state.status !== "OFFLINE") {
+                    document.getElementById('status-text').innerText = state.status;
+                    document.getElementById('market-header').innerText = state.market_header || "Searching...";
+                    document.getElementById('qid').innerText = "ID: " + state.qid;
+                    document.getElementById('binance-delta').innerText = (state.binance_delta > 0 ? "+" : "") + state.binance_delta;
+                    document.getElementById('binance-delta').className = "value " + (state.binance_delta >= 0 ? "delta-pos" : "delta-neg");
+                    document.getElementById('binance-prices').innerText = `${state.binance_open.toFixed(1)} → ${state.binance_now.toFixed(1)}`;
+                    document.getElementById('edge-value').innerText = state.edge.toFixed(2);
+                    document.getElementById('total-pnl').innerText = (state.total_pnl >= 0 ? "+" : "") + "$" + state.total_pnl.toFixed(2);
+                    document.getElementById('win-rate').innerText = state.win_rate + "%";
+                    document.getElementById('trade_count' ? 'trade-count' : 'total-pnl').innerText = state.trade_count + " Signals Verified";
+                    document.getElementById('last-update').innerText = "SYNCED: " + new Date(state.last_update).toLocaleTimeString();
+
+                    const min = Math.floor(state.seconds_to_end / 60);
+                    const sec = Math.floor(state.seconds_to_end % 60);
+                    document.getElementById('countdown').innerText = `${min}:${sec < 10 ? '0' : ''}${sec}`;
+
+                    const dot = document.getElementById('signal-dot');
+                    dot.className = "signal-indicator signal-" + (state.signal || "WAIT");
+                }
+
+                const historyResp = await fetch('/api/history');
+                const history = await historyResp.json();
+                const tbody = document.getElementById('history-body');
+                tbody.innerHTML = '';
+
+                history.reverse().slice(0, 10).forEach(row => {
+                    const tr = document.createElement('tr');
+                    tr.innerHTML = `
+                        <td>${new Date(row.timestamp).toLocaleTimeString()}</td>
+                        <td>${row.qid}</td>
+                        <td>${row.secs_to_end}</td>
+                        <td class="${parseFloat(row.binance_delta) >= 0 ? 'delta-pos' : 'delta-neg'}">${row.binance_delta}</td>
+                        <td>${row.fill_price}</td>
+                        <td style="font-weight:700; color: ${row.signal.includes('YES') ? 'var(--success)' : 'var(--error)'}">${row.signal}</td>
+                        <td style="font-weight:700">${parseFloat(row.edge).toFixed(2)}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+
+            } catch (err) {
+                console.error("Update failed", err);
+            }
+        }
+
+        setInterval(updateDashboard, 1000);
+        updateDashboard();
+    </script>
+</body>
+
+</html>
