@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FLIQ ARB | Intelligence Cockpit</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg: #050508;
+            --card-bg: rgba(13, 13, 18, 0.4);
+            --primary: #00f2ff;
+            --magenta: #ff00ff;
+            --success: #00ff9d;
+            --error: #ff3e3e;
+            --warning: #ffb800;
+            --dim: #4a4a5e;
+            --glass: rgba(255, 255, 255, 0.03);
+            --border: rgba(255, 255, 255, 0.06);
+            --accent-glow: 0 0 20px rgba(0, 242, 255, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: #fff;
+            font-family: 'Outfit', sans-serif;
+            min-height: 100vh;
+            padding: 2rem;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(0, 242, 255, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 100% 100%, rgba(255, 0, 255, 0.02) 0%, transparent 50%);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* --- Header --- */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.5rem;
+        }
+
+        .brand h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(135deg, #fff 0%, #00f2ff 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            margin-top: 4px;
+        }
+
+        .system-meta {
+            text-align: right;
+            display: flex;
+            gap: 2rem;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 0.6rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-family: 'JetBrains Mono';
+            font-size: 0.9rem;
+            color: #fff;
+        }
+
+        /* --- Workflow Tracker --- */
+        .workflow-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .step {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.8rem;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .step.active {
+            border-color: var(--primary);
+            box-shadow: var(--accent-glow);
+            background: rgba(0, 242, 255, 0.02);
+        }
+
+        .step.detected {
+            border-color: var(--magenta);
+            animation: pulse-detected 2s infinite;
+        }
+
+        @keyframes pulse-detected {
+            0% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 255, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 15px rgba(255, 0, 255, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(255, 0, 255, 0);
+            }
+        }
+
+        .step-num {
+            font-family: 'JetBrains Mono';
+            font-size: 0.7rem;
+            color: var(--dim);
+        }
+
+        .step-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #ddd;
+        }
+
+        .step-status {
+            font-size: 0.75rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: var(--glass);
+            width: fit-content;
+        }
+
+        /* --- Main Intel Display --- */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .intel-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 2.5rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 250px;
+            backdrop-filter: blur(10px);
+        }
+
+        .intel-label {
+            color: var(--dim);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1.5rem;
+        }
+
+        .intel-value {
+            font-family: 'JetBrains Mono';
+            font-size: 3.5rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .intel-sub {
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+            color: #888;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .trend-indicator {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        /* --- Session Audit Log --- */
+        .section-title {
+            font-size: 0.9rem;
+            color: var(--dim);
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 1.5rem;
+            padding-left: 0.5rem;
+        }
+
+        .audit-log {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1.2rem;
+            font-size: 0.65rem;
+            color: #555;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        td {
+            padding: 1.2rem;
+            font-size: 0.9rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .mono {
+            font-family: 'JetBrains Mono';
+        }
+
+        .success {
+            color: var(--success);
+        }
+
+        .error {
+            color: var(--error);
+        }
+
+        .primary {
+            color: var(--primary);
+        }
+
+        .magenta {
+            color: var(--magenta);
+        }
+
+        .tag {
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .tag-pending {
+            background: rgba(255, 0, 255, 0.15);
+            color: var(--magenta);
+        }
+
+        .tag-skip {
+            background: rgba(255, 255, 255, 0.05);
+            color: #777;
+        }
+
+        .tag-win {
+            background: rgba(0, 255, 157, 0.15);
+            color: var(--success);
+        }
+
+        .reason-text {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        /* Animation */
+        .pulse-magenta {
+            animation: text-pulse 1s infinite alternate;
+        }
+
+        @keyframes text-pulse {
+            from {
+                text-shadow: 0 0 10px rgba(255, 0, 255, 0.5);
+            }
+
+            to {
+                text-shadow: 0 0 25px rgba(255, 0, 255, 1);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="brand">
+                <h1>ANTIGRAVITY INTEL</h1>
+                <p>High-Freq Arbitrage Decision Engine</p>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Live Snipers</span>
+                <span id="top-competitors" class="meta-value magenta" style="font-size:0.7rem;">None</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Engine status</span>
+                <span id="engine-status" class="meta-value primary">STANDBY</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Session ID</span>
+                <span id="session-qid" class="meta-value">---</span>
+            </div>
+            <div class="meta-item">
+                <span class="meta-label">Local Time</span>
+                <span id="clock-ist" class="meta-value">00:00:00</span>
+            </div>
+    </div>
+    </header>
+
+    <!-- Dynamic Workflow Tracker -->
+    <div class="workflow-row">
+        <div id="step-1" class="step active">
+            <span class="step-num">01/FETCH</span>
+            <span class="step-label">Market Sync</span>
+            <span id="step-1-status" class="step-status">Scanning</span>
+        </div>
+        <div id="step-2" class="step">
+            <span class="step-num">02/ANALYZE</span>
+            <span class="step-label">Price Drift</span>
+            <span id="step-2-status" class="step-status">Waiting</span>
+        </div>
+        <div id="step-3" class="step">
+            <span class="step-num">03/PROBE</span>
+            <span class="step-label">Orderbook Edge</span>
+            <span id="step-3-status" class="step-status">Inactive</span>
+        </div>
+        <div id="step-4" class="step">
+            <span class="step-num">04/DECIDE</span>
+            <span class="step-label">Fliq Signal</span>
+            <span id="step-4-status" class="step-status">Monitoring</span>
+        </div>
+    </div>
+
+    <div class="main-grid">
+        <!-- Drift Card -->
+        <div class="intel-card">
+            <span class="intel-label">BTC Move (5m)</span>
+            <div id="btc-delta" class="intel-value mono">$0.00</div>
+            <div class="intel-sub">
+                <div id="trend-dot" class="trend-indicator" style="background:var(--dim)"></div>
+                <span id="trend-text">Watching high-freq trade stream...</span>
+            </div>
+        </div>
+
+        <!-- Edge Card -->
+        <div class="intel-card">
+            <span class="intel-label">Current Arb Edge</span>
+            <div id="entry-price" class="intel-value mono">$1.00</div>
+            <div class="intel-sub">
+                <span id="edge-pct">0.0% Efficiency Gap</span>
+                <span style="color:var(--dim)">| Est. PnL:</span>
+                <span id="est-pnl" class="success">$0.00</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-title">Session Audit Log</div>
+    <div class="audit-log">
+        <table>
+            <thead>
+                <tr>
+                    <th style="width: 14%">Timestamp</th>
+                    <th style="width: 10%">Market</th>
+                    <th style="width: 12%">Decision</th>
+                    <th style="width: 18%">Logic Breakdown</th>
+                    <th style="width: 18%">Price/Drift</th>
+                    <th style="width: 18%">Validation (Binance)</th>
+                    <th style="width: 10%">PnL</th>
+                </tr>
+            </thead>
+            <tbody id="history-body">
+                <!-- Dynamic Content -->
+            </tbody>
+        </table>
+    </div>
+    </div>
+
+    <script>
+        async function update() {
+            try {
+                const sResp = await fetch('/api/state');
+                const s = await sResp.json();
+
+                if (s.qid) {
+                    document.getElementById('session-qid').innerText = s.qid;
+                    document.getElementById('engine-status').innerText = s.status;
+
+                    const delta = s.binance_delta;
+                    const btcEl = document.getElementById('btc-delta');
+                    btcEl.innerText = (delta > 0 ? "+" : "") + "$" + Math.abs(delta).toFixed(2);
+                    btcEl.style.color = Math.abs(delta) >= 12 ? (delta > 0 ? 'var(--success)' : 'var(--error)') : '#fff';
+
+                    document.getElementById('trend-text').innerText = delta > 0 ? "Trending BULLISH" : "Trending BEARISH";
+                    document.getElementById('trend-dot').style.background = delta > 0 ? 'var(--success)' : 'var(--error)';
+
+                    document.getElementById('entry-price').innerText = "$" + s.vwap.toFixed(3);
+                    document.getElementById('edge-pct').innerText = (s.edge * 100).toFixed(1) + "% Arb Edge";
+                    document.getElementById('est-pnl').innerText = s.potential_profit;
+
+                    const comps = s.top_competitors || [];
+                    document.getElementById('top-competitors').innerText = comps.length > 0 ? comps.join(', ') : 'None';
+
+                    // Workflow Logic
+                    updateSteps(s);
+                }
+
+                document.getElementById('clock-ist').innerText = new Date().toLocaleTimeString();
+
+                const hResp = await fetch('/api/history');
+                const h = await hResp.json();
+                const b = document.getElementById('history-body');
+                b.innerHTML = '';
+
+                h.reverse().slice(0, 15).forEach(r => {
+                    const tr = document.createElement('tr');
+
+                    let decisionTag = '';
+                    let pnlStr = '$0.00';
+                    let pnlClass = '';
+
+                    const fill = parseFloat(r.fill_price) || 0;
+                    const edge = 1.0 - fill;
+                    const side = r.signal && r.signal.includes('YES') ? 'YES' : (r.signal && r.signal.includes('NO') ? 'NO' : '');
+
+                    if (r.outcome === 'PENDING') {
+                        decisionTag = `<span class="tag tag-pending pulse-magenta">${side ? side : 'DETECTION'}</span>`;
+                        pnlStr = `Est. +$${edge.toFixed(2)}`;
+                        pnlClass = 'magenta';
+                    } else if (r.outcome === 'SKIPPED') {
+                        decisionTag = '<span class="tag tag-skip">SKIPPED</span>';
+                    } else {
+                        const pVal = parseFloat(r.pnl) || 0;
+                        const isWin = r.outcome === 'WIN';
+                        decisionTag = `<span class="tag tag-win" style="background:${isWin ? 'rgba(0, 255, 157, 0.1)' : 'rgba(255, 62, 62, 0.1)'}; color:${isWin ? 'var(--success)' : 'var(--error)'}">${r.outcome}</span>`;
+                        pnlStr = (pVal >= 0 ? '+' : '') + '$' + pVal.toFixed(2);
+                        pnlClass = pVal >= 0 ? 'success' : 'error';
+                    }
+
+                    const dVal = parseFloat(r.binance_delta) || 0;
+                    const bOpen = parseFloat(r.binance_open) || 0;
+                    const bClose = parseFloat(r.binance_close) || 0;
+                    const validationStr = bClose > 0 ? `<div style="font-size:0.75rem; color:#888">In: ${bOpen.toFixed(1)}<br>Out: ${bClose.toFixed(1)}</div>` : '<span style="color:#444">---</span>';
+
+                    tr.innerHTML = `
+                        <td class="mono" style="color:#555">${new Date(r.timestamp_ist).toLocaleTimeString()}</td>
+                        <td class="mono"><a href="${r.market_link || '#'}" target="_blank" style="color:var(--primary); text-decoration:none;">${r.qid} ↗</a></td>
+                        <td>${decisionTag}</td>
+                        <td class="reason-text">${r.reason}</td>
+                        <td class="mono">$${fill.toFixed(3)} <span style="margin-left:8px; color:#555">Δ:${dVal.toFixed(1)}</span></td>
+                        <td class="mono">${validationStr}</td>
+                        <td class="mono ${pnlClass}">${pnlStr}</td>
+                    `;
+                    b.appendChild(tr);
+                });
+            } catch (e) { }
+        }
+
+        function updateSteps(s) {
+            const steps = [1, 2, 3, 4];
+            steps.forEach(i => document.getElementById(`step-${i}`).className = 'step');
+
+            if (s.status.includes('T-')) {
+                document.getElementById('step-1').className = 'step active';
+                document.getElementById('step-1-status').innerText = 'Synced';
+                document.getElementById('step-2').className = 'step active';
+                document.getElementById('step-2-status').innerText = 'Analyzing';
+            } else if (s.status === 'CRITICAL') {
+                document.getElementById('step-1').className = 'step active';
+                document.getElementById('step-2').className = 'step active';
+                document.getElementById('step-3').className = 'step active';
+                document.getElementById('step-3-status').innerText = 'IN-EDGE';
+            }
+
+            if (s.signal !== 'WAIT') {
+                document.getElementById('step-4').className = 'step detected';
+                document.getElementById('step-4-status').innerText = 'FIRE SIGNAL';
+            }
+        }
+
+        setInterval(update, 1000);
+        update();
+    </script>
+</body>
+
+</html>

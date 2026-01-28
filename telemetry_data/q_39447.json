@@ -1,0 +1,68 @@
+{
+  "id": "98160e40-1095-4ed0-9eab-31273b7b6c5b",
+  "questionId": "39454",
+  "creatorAddress": "0x897f60a084632e4592bb51e1160d15c62c6f349fe97b30361d2cd2ebdb427ef8",
+  "status": "OPEN",
+  "settledOption": null,
+  "settledAt": null,
+  "createdAt": "2026-01-28T12:53:02.072Z",
+  "updatedAt": "2026-01-28T12:53:04.831Z",
+  "expiresAt": "2026-01-28T13:00:00.000Z",
+  "creationTxnVersion": null,
+  "settlementTxnVersion": null,
+  "tags": [
+    "BTC",
+    "5 min"
+  ],
+  "category": "5 min",
+  "blockchainMetadata": {
+    "tags": [
+      "BTC",
+      "5 min"
+    ],
+    "imgUrl": "https://res.cloudinary.com/dcayskfdo/image/upload/x_83,y_0,w_289,h_289,c_crop/w_256,h_256,c_fill,g_auto/v1759207020/question_images/kjv75m3gesthq08zmsns",
+    "category": "5 min",
+    "rejected": false,
+    "reviewed": true,
+    "partnerTag": "stan",
+    "ambassadorId": 0,
+    "img_rejected": false,
+    "img_reviewed": true,
+    "questionHeader": "Will BTC next 5 min candle be Green: Price at 1:05 PM higher or equal to 1:00 PM UTC, Jan 28",
+    "sourcesOfTruth": [
+      "https://www.tradingview.com/chart/?symbol=BTCUSDT&interval=5",
+      "https://www.binance.com/en/trade/BTC_USDT?type=spot"
+    ],
+    "questionEndTime": 1769605200,
+    "isMadeByTemplate": true,
+    "questionDescription": "YES: This market will resolve to YES if BTC close price is higher or equal to open price for 5 min candle starting at 1:00 PM UTC on Jan 28.  \n            \n\n NO: This market will resolve to NO if BTC close price is strictly below open price for 5 min candle starting at 1:00 PM UTC on Jan 28.\n            \n\n Only open and close prices of the same candle, which starts at 1:00 PM UTC, are considered for settlement.\n            \n\n A candle is considered green if close price is higher or equal to open price. Same open and close price candle would also be considered as green.\n            \n\n Prices are taken from Binance as indicated by the source of truth links. Tradingview source of truth link also displays Binance prices.\n            \n\nEdge Case: If Binance doesn't have the required prices for any reason, the market will resolve to NO. Other price sources will not be considered for settlement.\n            \n\nNote: As shown in sources of truth, the base asset is USDT. For BTC, BTCUSDT is considered on tradingview and BTC/USDT on Binance."
+  },
+  "isSettled": false,
+  "totalVolume": "0",
+  "quoteVol24h": null,
+  "yesTokenMarketId": "78940",
+  "noTokenMarketId": "78941",
+  "quoteCoin": {
+    "type": "0x46c9495fe223f33e22100f7fbc613eb02130605a3561bcbf14d4e63e4cfc2c66::wrapper::WrappedCoin",
+    "module_name": "wrapper",
+    "struct_name": "WrappedCoin",
+    "account_address": "0x46c9495fe223f33e22100f7fbc613eb02130605a3561bcbf14d4e63e4cfc2c66"
+  },
+  "lotSize": "1000000",
+  "tickSize": "1000",
+  "minSize": "1",
+  "decimal": 8,
+  "blockchainCreatedAt": "1769604781453562",
+  "settlementPrice": null,
+  "contractAddress": "0xf339829177a072a8a6d4cf9578c2760089f184c64b69b25d2cecf87cffdd6f1a",
+  "additionalMetadata": null,
+  "creator": {
+    "id": "d88e8580-9663-4558-b666-f6434d405e82",
+    "username": "Domestic_Bogeyman_ez",
+    "address": "0x897f60a084632e4592bb51e1160d15c62c6f349fe97b30361d2cd2ebdb427ef8"
+  },
+  "_count": {
+    "comments": 0
+  },
+  "hasMarketMakingOn": false
+}
